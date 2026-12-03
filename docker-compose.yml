@@ -1,6 +1,6 @@
 # Local edge-to-"cloud" stack: Mosquitto broker + 2 simulated Pi edge agents + bridge.
 # The bridge runs offline (JSONL sink in the `bridge-data` volume) unless
-# IOTHUB_DEVICE_CONNECTION_STRING is set in .env.
+# IOTHUB_DEVICE_CONNECTION_STRING is set to a non-empty value in .env.
 #
 #   docker compose up --build
 #   docker compose stop broker   # simulate a network outage -> edge agents buffer to SQLite

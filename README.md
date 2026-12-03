@@ -80,7 +80,7 @@ dead-letter file.
 
 ### Design decisions
 
-* **Features are computed on the edge.** Each 10-minute window sends about 350 bytes (about 550 with simulator ground truth)
+* **Features are computed on the edge.** Each 10-minute window sends about 410 bytes (about 550 with simulator ground truth)
   instead of the raw 1024-sample burst, so 50 machines produce about 7,200 messages a
   day. That fits comfortably in one IoT Hub S1 unit (400k messages a day).
 * **At-least-once delivery.** QoS 1 plus a write-ahead outbox means a message can arrive
@@ -138,7 +138,7 @@ CLI (`smartfactory --help`):
 | `smartfactory roi --config config/roi_assumptions.toml` | Business-case report |
 | `smartfactory demo` | Simulated edge, in-memory MQTT with a 12 h outage, bridge, JSONL sink, training, streaming detector |
 | `smartfactory edge run` | Edge agent on a real broker (settings from `SF_*` env vars) |
-| `smartfactory bridge run [--offline]` | Bridge on a real broker. Uses Azure if `IOTHUB_DEVICE_CONNECTION_STRING` is set |
+| `smartfactory bridge run [--offline]` | Bridge on a real broker. Uses Azure if `IOTHUB_DEVICE_CONNECTION_STRING` is set to a non-empty value (blank counts as unset) |
 
 ### Local stack (Docker)
 
@@ -158,7 +158,8 @@ one device for the bridge, which acts as the gateway identity. Each message carr
 `azure/function_app/function_app.py` is a Python v2-model Azure Function with an Event
 Hub trigger on the IoT Hub built-in endpoint. It loads `models/*.joblib` and calls
 `smartfactory.cloud.handle_event_batch`, which scores the batch with vectorised scoring
-per machine and keeps per-machine k-of-n state. It is a deployment sketch: the logic it
+per machine and keeps per-machine k-of-n state (`SF_ALERT_K` / `SF_ALERT_N`, default 4 of 6).
+It is a deployment sketch: the logic it
 calls is unit-tested, but the Function itself was not deployed as part of this work.
 
 ---
@@ -264,14 +265,17 @@ and insulate it from ambient air.
 Python that realistically sustains about 800–1600 Hz, not the 3200 Hz output data rate.
 For full bandwidth use the ADXL345 FIFO (stream mode) or SPI. Features are always
 computed with the configured `sample_rate_hz`, which is carried in every message. Run the
-agent under systemd with `Restart=always`. SIGTERM triggers a graceful shutdown.
+agent under systemd with `Restart=always`. SIGTERM triggers a graceful shutdown, but on
+hardware the agent only notices it after the current window's sampling finishes, so set
+`TimeoutStopSec=` above the window length. Buffered messages are already persisted, so
+nothing is lost if systemd kills it first.
 
 ---
 
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest           # 108 tests, ~10 s, no broker or Azure needed
+.venv/bin/python -m pytest           # 110 tests, ~10 s, no broker or Azure needed
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 

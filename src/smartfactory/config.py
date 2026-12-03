@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from smartfactory.mqtt import MqttConnectionSettings
@@ -77,6 +77,15 @@ class BridgeSettings(BaseSettings):
             "IOTHUB_DEVICE_CONNECTION_STRING", "SF_BRIDGE_IOTHUB_CONNECTION_STRING"
         ),
     )
+
+    @field_validator("iothub_connection_string", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, v: object) -> object:
+        # `.env.example` and docker-compose (`${VAR:-}`) supply an empty string;
+        # treat blank as "not configured" so auto mode stays offline.
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v
 
     @property
     def use_azure(self) -> bool:

@@ -31,6 +31,19 @@ def test_bridge_mode(monkeypatch):
     assert BridgeSettings(mode="offline").use_azure is False
 
 
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_blank_connection_string_stays_offline(monkeypatch, tmp_path, blank):
+    # Regression: `cp .env.example .env` / compose `${VAR:-}` give an empty string,
+    # which used to count as configured and crash the bridge at startup.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("IOTHUB_DEVICE_CONNECTION_STRING", blank)
+    s = BridgeSettings()
+    assert s.iothub_connection_string is None
+    assert s.use_azure is False
+    with pytest.raises(ValueError):
+        _ = BridgeSettings(mode="azure").use_azure
+
+
 def test_json_formatter_includes_extras():
     record = logging.makeLogRecord(
         {"name": "x", "levelname": "INFO", "msg": "hi %s", "args": ("there",), "device_id": "pi-m1"}
