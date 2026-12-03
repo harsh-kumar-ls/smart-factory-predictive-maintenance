@@ -1,0 +1,113 @@
+{
+  "healthy_machine_days_evaluated": 744.6,
+  "iforest_k_of_n": {
+    "runs": 100,
+    "detected": 100,
+    "missed": 0,
+    "detection_rate": 1.0,
+    "lead_time_h": {
+      "mean": 68.15,
+      "median": 67.35,
+      "p10": 45.61,
+      "p90": 89.32,
+      "min": 35.86,
+      "max": 143.65
+    },
+    "false_alarms": 1,
+    "false_alarms_per_machine_day": 0.001343
+  },
+  "iforest_raw": {
+    "runs": 100,
+    "detected": 100,
+    "missed": 0,
+    "detection_rate": 1.0,
+    "lead_time_h": {
+      "mean": 123.86,
+      "median": 125.83,
+      "p10": 82.36,
+      "p90": 164.77,
+      "min": 55.81,
+      "max": 187.79
+    },
+    "false_alarms": 607,
+    "false_alarms_per_machine_day": 0.81518
+  },
+  "rms_3sigma_k_of_n": {
+    "runs": 100,
+    "detected": 100,
+    "missed": 0,
+    "detection_rate": 1.0,
+    "lead_time_h": {
+      "mean": 34.94,
+      "median": 34.56,
+      "p10": 22.56,
+      "p90": 46.93,
+      "min": 15.69,
+      "max": 54.65
+    },
+    "false_alarms": 0,
+    "false_alarms_per_machine_day": 0.0
+  },
+  "per_machine": {
+    "M1": {
+      "runs": 50,
+      "detection_rate": 1.0,
+      "lead_time_h": {
+        "mean": 74.09,
+        "median": 73.01,
+        "p10": 54.59,
+        "p90": 90.56,
+        "min": 45.62,
+        "max": 143.65
+      },
+      "false_alarms_per_machine_day": 0.002688
+    },
+    "M2": {
+      "runs": 50,
+      "detection_rate": 1.0,
+      "lead_time_h": {
+        "mean": 62.21,
+        "median": 62.67,
+        "p10": 41.57,
+        "p90": 80.41,
+        "min": 35.86,
+        "max": 106.85
+      },
+      "false_alarms_per_machine_day": 0.0
+    }
+  },
+  "degradation_at_detection": {
+    "mean": 0.15,
+    "median": 0.15,
+    "p10": 0.1,
+    "p90": 0.22,
+    "min": 0.03,
+    "max": 0.3
+  },
+  "config": {
+    "n_seeds": 50,
+    "n_machines": 2,
+    "seed_offset": 1000,
+    "train_days": 7.0,
+    "k": 4,
+    "n": 6,
+    "detector": {
+      "n_estimators": 200,
+      "max_samples": "auto",
+      "calibration_fraction": 0.3,
+      "threshold_quantile": 0.99,
+      "random_state": 0,
+      "features": [
+        "vib_rms",
+        "vib_peak",
+        "vib_crest_factor",
+        "vib_kurtosis",
+        "vib_skewness",
+        "temp_mean",
+        "temp_slope"
+      ]
+    },
+    "sim_overrides": {},
+    "data": "simulated"
+  }
+}

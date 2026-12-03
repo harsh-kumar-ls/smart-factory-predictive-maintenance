@@ -1,0 +1,55 @@
+{
+  "assumptions": {
+    "currency": "USD",
+    "n_machines": 50,
+    "horizon_years": 5,
+    "discount_rate": 0.1,
+    "capex_per_machine": {
+      "raspberry_pi_kit": 95.0,
+      "accelerometer": 40.0,
+      "temperature_sensor": 8.0,
+      "enclosure_cabling": 70.0,
+      "installation_labour": 120.0
+    },
+    "capex_one_off": {
+      "network_gateway": 1500.0,
+      "integration_engineering": 15000.0
+    },
+    "opex_annual": {
+      "iot_hub_units": 1,
+      "iot_hub_unit_monthly": 25.0,
+      "other_cloud_monthly": 60.0,
+      "support_and_maintenance": 4000.0
+    },
+    "failures": {
+      "unplanned_failures_per_machine_year": 0.5,
+      "detectable_fraction": 0.6,
+      "actionable_fraction": 0.8,
+      "unplanned_downtime_hours": 16.0,
+      "planned_repair_downtime_hours": 4.0,
+      "downtime_cost_per_hour": 500.0,
+      "unplanned_repair_cost": 3000.0,
+      "planned_repair_cost": 1200.0
+    },
+    "detection": {
+      "detection_rate": 1.0,
+      "false_alarms_per_machine_day": 0.001343,
+      "cost_per_false_alarm": 120.0
+    }
+  },
+  "result": {
+    "capex": 33150.0,
+    "opex_annual": 5020.0,
+    "failures_per_year": 25.0,
+    "prevented_failures_per_year": 12.0,
+    "avoided_downtime_cost": 72000.0,
+    "avoided_repair_cost": 21600.0,
+    "false_alarm_cost": 2941.17,
+    "gross_annual_benefit": 93600.0,
+    "net_annual_savings": 85638.83,
+    "payback_months": 4.645089149396366,
+    "npv": 291488.5437116192,
+    "roi_over_horizon": 11.916867269984918
+  },
+  "detection_source": "the simulated evaluation (`reports/evaluation_summary.json`)"
+}

@@ -1,0 +1,65 @@
+# Local edge-to-"cloud" stack: Mosquitto broker + 2 simulated Pi edge agents + bridge.
+# The bridge runs offline (JSONL sink in the `bridge-data` volume) unless
+# IOTHUB_DEVICE_CONNECTION_STRING is set in .env.
+#
+#   docker compose up --build
+#   docker compose stop broker   # simulate a network outage -> edge agents buffer to SQLite
+#   docker compose start broker  # agents reconnect with back-off and flush in order
+
+x-edge: &edge
+  build: .
+  depends_on: [broker]
+  restart: unless-stopped
+  command: ["edge", "run"]
+  environment: &edge-env
+    SF_MQTT_HOST: broker
+    SF_SITE: iitj-lab
+    SF_SENSOR_MODE: simulated
+    SF_SIM_PACE_S: "0.2"
+    SF_BUFFER_PATH: /app/data/edge-buffer.sqlite
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - broker-data:/mosquitto/data
+
+  edge-m1:
+    <<: *edge
+    environment:
+      <<: *edge-env
+      SF_DEVICE_ID: pi-m1
+      SF_MACHINE_ID: M1
+      SF_SIM_MACHINE_INDEX: "0"
+      SF_SIM_SEED: "1"
+    volumes: [edge-m1-data:/app/data]
+
+  edge-m2:
+    <<: *edge
+    environment:
+      <<: *edge-env
+      SF_DEVICE_ID: pi-m2
+      SF_MACHINE_ID: M2
+      SF_SIM_MACHINE_INDEX: "1"
+      SF_SIM_SEED: "2"
+    volumes: [edge-m2-data:/app/data]
+
+  bridge:
+    build: .
+    depends_on: [broker]
+    restart: unless-stopped
+    command: ["bridge", "run"]
+    environment:
+      SF_MQTT_HOST: broker
+      SF_BRIDGE_SINK_PATH: /app/data/telemetry.jsonl
+      SF_BRIDGE_DEAD_LETTER_PATH: /app/data/dead-letter.jsonl
+      IOTHUB_DEVICE_CONNECTION_STRING: ${IOTHUB_DEVICE_CONNECTION_STRING:-}
+    volumes: [bridge-data:/app/data]
+
+volumes:
+  broker-data:
+  edge-m1-data:
+  edge-m2-data:
+  bridge-data:

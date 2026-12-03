@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          uv venv --python ${{ matrix.python-version }} .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Ruff lint
+        run: .venv/bin/ruff check .
+      - name: Ruff format
+        run: .venv/bin/ruff format --check .
+      - name: Tests
+        run: .venv/bin/python -m pytest --cov=smartfactory --cov-report=term
+      - name: Smoke-run evaluation and ROI (offline)
+        run: |
+          .venv/bin/smartfactory evaluate --seeds 3 --machines 2 --out /tmp/reports
+          .venv/bin/smartfactory roi --evaluation /tmp/reports/evaluation_summary.json --out /tmp/reports/roi.md
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t smartfactory-pdm:ci .
+      - name: Image smoke test
+        run: docker run --rm smartfactory-pdm:ci roi --evaluation none --out /tmp/roi.md

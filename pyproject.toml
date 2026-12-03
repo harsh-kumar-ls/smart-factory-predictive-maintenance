@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "smartfactory-pdm"
+version = "0.1.0"
+description = "Edge-to-cloud predictive maintenance pilot: Raspberry Pi sensors -> MQTT -> Azure IoT Hub -> Isolation Forest fault detection, with simulation, evaluation and an ROI model."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Smart Factory PdM contributors" }]
+keywords = ["iot", "mqtt", "azure-iot-hub", "predictive-maintenance", "isolation-forest", "raspberry-pi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "scikit-learn>=1.4",
+  "paho-mqtt>=2.0,<3",
+  # 2.15.0rc1 is the first azure-iot-device release that accepts paho-mqtt 2.x
+  # (2.14 pins paho-mqtt<2). Naming the rc explicitly lets pip/uv select it.
+  "azure-iot-device>=2.15.0rc1",
+  "pydantic>=2.6,<3",
+  "pydantic-settings>=2.2",
+  "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+pi = ["smbus2>=0.4"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[project.scripts]
+smartfactory = "smartfactory.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smartfactory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "C4", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003", "N803", "N806"]  # X, X_fit: sklearn naming
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N802", "PT011", "PT018"]

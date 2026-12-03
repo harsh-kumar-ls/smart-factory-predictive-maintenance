@@ -1,0 +1,42 @@
+# Business-case assumptions for scaling the pilot to a 50-machine plant.
+# EVERY number here is an assumption, not a measurement. Change them to match your
+# plant; the ROI report is only as good as these inputs.
+# Currency is nominal; amounts are in USD unless you change `currency`.
+
+currency = "USD"
+n_machines = 50
+horizon_years = 5
+discount_rate = 0.10            # annual, for NPV
+
+[capex_per_machine]             # one-off, per monitored machine
+raspberry_pi_kit = 95.0         # Pi 4 (2 GB) + PSU + industrial SD card + DIN case
+accelerometer = 40.0            # ADXL345 breakout + stud/epoxy mount (lab grade)
+temperature_sensor = 8.0        # DS18B20 waterproof probe
+enclosure_cabling = 70.0        # IP65 enclosure, glands, shielded cable
+installation_labour = 120.0     # electrician + commissioning time
+
+[capex_one_off]
+network_gateway = 1500.0        # PoE switch / Wi-Fi AP / gateway PC for the bridge
+integration_engineering = 15000.0  # model set-up, dashboards, CMMS hook, training
+
+[opex_annual]
+iot_hub_units = 1               # 50 machines x 144 msgs/day = 7,200/day << 400k/day per S1 unit
+iot_hub_unit_monthly = 25.0     # Azure IoT Hub S1, list price per unit per month
+other_cloud_monthly = 60.0      # Functions, storage, Log Analytics (estimate)
+support_and_maintenance = 4000.0  # sensor replacement, model upkeep (per year)
+
+[failures]
+unplanned_failures_per_machine_year = 0.5
+detectable_fraction = 0.6       # share of failures with a vibration/thermal precursor (bearing-type)
+actionable_fraction = 0.8       # share of detected faults maintenance can act on in time
+unplanned_downtime_hours = 16.0
+planned_repair_downtime_hours = 4.0
+downtime_cost_per_hour = 500.0  # lost contribution margin per machine-hour
+unplanned_repair_cost = 3000.0  # parts + emergency labour + collateral damage
+planned_repair_cost = 1200.0
+
+[detection]
+# Used only when no evaluation report is supplied (`--evaluation reports/evaluation_summary.json`).
+detection_rate = 0.9
+false_alarms_per_machine_day = 0.01
+cost_per_false_alarm = 120.0    # technician inspection time
